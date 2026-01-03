@@ -1,0 +1,26 @@
+﻿@model CoffeeShop_web.Models.DANHMUC
+@{
+    ViewBag.Title = "Sửa danh mục";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Sửa danh mục</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div style="color:red; margin:10px 0;">@ViewBag.Error</div>
+}
+
+@using (Html.BeginForm("Edit", "DanhMuc", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", Model.MaDanhMuc)
+
+    <div style="max-width:400px;">
+        <label>Tên danh mục</label>
+        <input name="tenDanhMuc" class="form-control" value="@Model.TenDanhMuc" />
+        <br />
+        <button class="btn btn-primary">Cập nhật</button>
+        <a class="btn btn-default" href="@Url.Action("Index","DanhMuc")">Quay lại</a>
+    </div>
+}

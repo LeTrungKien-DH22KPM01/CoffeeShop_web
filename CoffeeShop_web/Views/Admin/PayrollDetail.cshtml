@@ -1,0 +1,45 @@
+﻿@model CoffeeShop_web.Models.PayrollDetailVM
+
+<div class="panel panel-default">
+    <div class="panel-heading" style="font-weight:800">
+        Chi tiết: @Model.Username (@Model.Month)
+    </div>
+    <div class="panel-body">
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Sáng</th>
+                        <th>Trưa</th>
+                        <th>Tối</th>
+                        <th>Tổng ca</th>
+                        <th>Tổng giờ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Days)
+                    {
+                        <tr>
+                            <td>@d.Date.ToString("dd/MM/yyyy")</td>
+                            <td>@(d.Sang ? "✓" : "-")</td>
+                            <td>@(d.Trua ? "✓" : "-")</td>
+                            <td>@(d.Toi ? "✓" : "-")</td>
+                            <td>@d.Shifts</td>
+                            <td>@d.Hours</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:10px">
+            <button type="button" class="btn btn-success" id="btnCalc">🧾 Tính lương</button>
+        </div>
+
+        <div id="calcResult" style="margin-top:10px"></div>
+    </div>
+</div>
+
+@section scripts{ }

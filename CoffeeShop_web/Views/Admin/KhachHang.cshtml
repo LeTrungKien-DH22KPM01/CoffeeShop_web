@@ -1,0 +1,102 @@
+﻿@model CoffeeShop_web.Models.KhachHangVM
+@{
+    ViewBag.Title = "Khách hàng (VIP)";
+    var list = ViewBag.List as System.Collections.IEnumerable;
+    bool isEdit = Model != null && Model.MaKhachHang > 0;
+}
+
+<div style="max-width:900px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)">
+    <h2 style="margin:0 0 12px">👤 Khách hàng VIP (giảm 20%)</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:#e7f8ee;border:1px solid #b8f0cc;padding:10px;border-radius:10px;margin:10px 0">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div style="background:#ffecec;border:1px solid #ffc1c1;padding:10px;border-radius:10px;margin:10px 0">
+            @TempData["Error"]
+        </div>
+    }
+
+    @using (Html.BeginForm("SaveKhachHang", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(x => x.MaKhachHang)
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+                <label><b>Số điện thoại</b></label>
+                @Html.TextBoxFor(x => x.SoDienThoai, new { style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+            </div>
+            <div style="flex:2;min-width:260px">
+                <label><b>Tên khách hàng</b></label>
+                @Html.TextBoxFor(x => x.TenKhachHang, new { style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+            </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+            <button type="submit" style="padding:10px 14px;border:0;border-radius:12px;background:#f59e0b;font-weight:800;cursor:pointer">
+                @(isEdit ? "Lưu sửa khách hàng VIP" : "Thêm khách hàng VIP")
+            </button>
+
+            @if (isEdit)
+            {
+                <a href="@Url.Action("KhachHang","Admin")" style="text-decoration:none">Huỷ sửa</a>
+            }
+
+            <span style="margin-left:auto;background:#fff7ed;border:1px solid #fed7aa;padding:6px 10px;border-radius:999px">
+                VIP cố định: <b>giảm 20%</b>
+            </span>
+        </div>
+    }
+
+    <hr style="margin:18px 0" />
+
+    <h3 style="margin:0 0 10px">Danh sách khách hàng</h3>
+
+    <table class="table table-bordered" style="background:#fff">
+        <thead>
+            <tr>
+                <th>SĐT</th>
+                <th>Tên</th>
+                <th>VIP</th>
+                <th>Giảm</th>
+                <th style="width:170px">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (list != null)
+            {
+                foreach (dynamic x in list)
+                {
+                    <tr>
+                        <td>@x.SoDienThoai</td>
+                        <td>@x.TenKhachHang</td>
+                        <td>@(x.IsVip ? "VIP" : "-")</td>
+                        <td>@x.VipDiscountPercent%</td>
+                        <td style="display:flex;gap:8px">
+                            <a class="btn btn-sm btn-warning"
+                               href="@Url.Action("KhachHang","Admin", new { id = x.MaKhachHang })">
+                                Sửa
+                            </a>
+
+                            @using (Html.BeginForm("XoaKhachHang", "Admin", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maKhachHang" value="@x.MaKhachHang" />
+                                <button type="submit" class="btn-delete"
+                                        onclick="return confirm('Bạn chắc chắn muốn xoá khách VIP này?')">
+                                    Xoá
+                                </button>
+
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

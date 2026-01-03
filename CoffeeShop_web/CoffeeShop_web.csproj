@@ -105,42 +105,40 @@
     <Compile Include="Controllers\AdminController.cs" />
     <Compile Include="Controllers\AuthController.cs" />
     <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\DanhMucController.cs" />
+    <Compile Include="Controllers\KhachHangVipController.cs" />
     <Compile Include="Controllers\SanPhamController.cs" />
+    <Compile Include="DAO\PaymentConfigVM.cs" />
     <Compile Include="DAO\TaiKhoanDAO.cs" />
+    <Compile Include="Filters\AdminOnlyAttribute.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="Models\Data.designer.cs">
+    <Compile Include="Models\AdminDashboardVM.cs" />
+    <Compile Include="Models\ChamCongLuongVM.cs" />
+    <Compile Include="Models\CoffeeShopData.designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>Data.dbml</DependentUpon>
+      <DependentUpon>CoffeeShopData.dbml</DependentUpon>
     </Compile>
-    <Compile Include="Models\models\Data.designer.cs" />
-    <Compile Include="Models\models\Data1.designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Data.dbml</DependentUpon>
-    </Compile>
+    <Compile Include="Models\KhachHangVM.cs" />
+    <Compile Include="Models\KhuyenMaiVM.cs" />
+    <Compile Include="Models\PaymentConfigVM.cs" />
+    <Compile Include="Models\PayrollDetailVM.cs" />
+    <Compile Include="Models\PayrollSummaryRow.cs" />
+    <Compile Include="Models\SanPhamQuanLyVM.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Service\TaiKhoanService.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Views\web.config" />
-    <Content Include="Models\Data.dbml">
+    <Content Include="Models\CoffeeShopData.dbml">
       <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>Data.designer.cs</LastGenOutput>
+      <LastGenOutput>CoffeeShopData.designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </Content>
-    <None Include="Models\Data.dbml.layout">
-      <DependentUpon>Data.dbml</DependentUpon>
-    </None>
-    <Content Include="Models\models\Data.dbml">
-      <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>Data1.designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </Content>
-    <None Include="Models\models\Data.dbml.layout">
-      <DependentUpon>Data.dbml</DependentUpon>
+    <None Include="Models\CoffeeShopData.dbml.layout">
+      <DependentUpon>CoffeeShopData.dbml</DependentUpon>
     </None>
     <None Include="packages.config" />
     <Content Include="Views\_ViewStart.cshtml" />
@@ -152,6 +150,23 @@
     <Content Include="Views\Admin\ThemNhanVien.cshtml" />
     <Content Include="Views\Admin\NhanVien.cshtml" />
     <Content Include="Views\SanPham\Create.cshtml" />
+    <Content Include="Views\DanhMuc\Index.cshtml" />
+    <Content Include="Views\DanhMuc\Create.cshtml" />
+    <Content Include="Views\DanhMuc\Edit.cshtml" />
+    <Content Include="Views\SanPham\Quanly.cshtml" />
+    <Content Include="Views\SanPham\Edit.cshtml" />
+    <Content Include="Views\Admin\CauHinhThanhToan.cshtml" />
+    <Content Include="Views\Admin\PaymentConfig.cshtml" />
+    <Content Include="Views\Index.cshtml" />
+    <Content Include="Views\Admin\Index.cshtml" />
+    <Content Include="Views\Shared\shared\_Layout.cshtml" />
+    <Content Include="Views\Admin\PayrollTable.cshtml" />
+    <Content Include="Views\Admin\ChamCongLuong.cshtml" />
+    <Content Include="Views\Admin\PayrollSummary.cshtml" />
+    <Content Include="Views\Admin\PayrollDetail.cshtml" />
+    <Content Include="Views\Admin\KhachHang.cshtml" />
+    <Content Include="Views\Admin\KhuyenMai.cshtml" />
+    <Content Include="Views\KhachHangVip\Index.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -161,6 +176,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Models\models\" />
     <Folder Include="Views\Base\" />
     <Folder Include="Views\TaiKhoanService\" />
   </ItemGroup>

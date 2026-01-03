@@ -1,19 +1,6 @@
-﻿
-<link href="~/Content/Auth.css" rel="stylesheet" />
-@{
+﻿@{
     Layout = null;
 }
-@if (ViewBag.Success != null)
-{
-    <div class="success-box">
-        @ViewBag.Success
-        <br /><br />
-        <a class="btn-login" href="@Url.Action("Login","Auth")">
-            👉 Quay lại đăng nhập
-        </a>
-    </div>
-}
-
 
 <!DOCTYPE html>
 <html>
@@ -26,11 +13,8 @@
 
     <div class="auth-wrapper">
         <div class="auth-card">
-
-            <!-- ẢNH NỀN -->
             <div class="auth-banner"></div>
 
-            <!-- FORM -->
             <div class="auth-body">
                 <h2>Đăng ký</h2>
 
@@ -39,11 +23,22 @@
                     <div class="error-box">@ViewBag.Error</div>
                 }
 
-                @using (Html.BeginForm())
+                @using (Html.BeginForm("Register", "Auth", FormMethod.Post))
                 {
+                    @Html.AntiForgeryToken()
+
                     <div class="form-group">
                         <label>Tên đăng nhập</label>
                         <input name="tenDangNhap" class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Chức vụ</label>
+                        <select name="chucVu" class="form-control">
+                            <option value="">-- Chọn chức vụ --</option>
+                            <option value="NhanVien">Nhân viên</option>
+                            <option value="TruongCa">Trưởng ca</option>
+                        </select>
                     </div>
 
                     <div class="form-group">
@@ -51,16 +46,19 @@
                         <input type="password" name="matKhau" class="form-control" />
                     </div>
 
-                    <button class="btn-login">Đăng ký</button>
+                    <div class="form-group">
+                        <label>Xác nhận mật khẩu</label>
+                        <input type="password" name="xacNhanMatKhau" class="form-control" />
+                    </div>
+
+                    <button type="submit" class="btn-login">Đăng ký</button>
                 }
 
                 <p class="auth-link">
                     Đã có tài khoản?
                     <a href="@Url.Action("Login","Auth")">Đăng nhập</a>
-
                 </p>
             </div>
-
         </div>
     </div>
 

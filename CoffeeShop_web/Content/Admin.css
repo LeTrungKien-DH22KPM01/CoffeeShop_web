@@ -1,300 +1,347 @@
-﻿/* ================= ADMIN CONTAINER ================= */
+﻿/* ================= LAYOUT SIDEBAR ================= */
+/* ================= SIDEBAR POS ================= */
+/* ===== FIX POS + SIDEBAR ===== */
 
-.admin-container {
-    background: #fff;
-    padding: 25px;
-    border-radius: 12px;
-    margin: 30px;
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6f8;
 }
 
-/* HEADER */
-.admin-header {
+/* SIDEBAR */
+.sidebar-pos {
+    width: 200px;
+    background: #1e1e2f;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    padding: 12px;
+}
+
+/* LOGO */
+.sidebar-logo {
+    text-align: center;
     margin-bottom: 20px;
 }
 
-    .admin-header h2 {
-        margin: 0;
-        font-weight: 600;
+    .sidebar-logo img {
+        width: 90px;
     }
 
-/* NÚT THÊM NHÂN VIÊN – GỌN */
-.btn-add {
-    background: #ff9800;
+/* BUTTON */
+.sidebar-btn {
+    background: #2a2a3d;
     color: #fff;
-    padding: 6px 14px;
-    border-radius: 6px;
     text-decoration: none;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    text-align: center;
     font-weight: 500;
-    font-size: 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    transition: 0.2s;
 }
 
-    .btn-add:hover {
-        background: #e68900;
+    .sidebar-btn:hover {
+        background: #ff9800;
     }
 
-/* ================= TABLE ================= */
-
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-    .admin-table th,
-    .admin-table td {
-        padding: 12px;
-        border-bottom: 1px solid #eee;
-        text-align: left;
-    }
-
-    .admin-table th {
-        background: #f8f8f8;
-        font-weight: 600;
-    }
-
-/* BADGE */
-.badge {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-}
-
-    .badge.admin {
+    /* LOGOUT */
+    .sidebar-btn.logout {
+        margin-top: auto;
         background: #e53935;
-        color: #fff;
     }
 
-    .badge.staff {
-        background: #43a047;
-        color: #fff;
-    }
-
-/* NÚT XOÁ */
-.btn-delete {
-    background: #f44336;
-    color: #fff;
-    padding: 6px 12px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 13px;
-}
-
-    .btn-delete:hover {
-        background: #d32f2f;
-    }
-
-/* =================================================== */
-/* =============== THÊM NHÂN VIÊN ==================== */
-/* =================================================== */
-
-
-.staff-page {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    margin-top: 60px;
-}
-
-.staff-card {
-    width: 420px;
-    background: #fff;
-    padding: 28px 30px;
-    border-radius: 14px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-}
-
-    .staff-card h2 {
-        margin-bottom: 6px;
-        font-weight: 600;
-    }
-
-.staff-desc {
-    font-size: 14px;
-    color: #666;
-    margin-bottom: 22px;
-}
-
-/* FORM */
-.staff-form-group {
-    margin-bottom: 18px;
-}
-
-    .staff-form-group label {
-        display: block;
-        font-weight: 500;
-        margin-bottom: 6px;
-    }
-
-    .staff-form-group input {
-        width: 100%;
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        font-size: 14px;
-    }
-
-        .staff-form-group input:focus {
-            outline: none;
-            border-color: #ff9800;
+        .sidebar-btn.logout:hover {
+            background: #c62828;
         }
 
-/* BUTTONS */
-.staff-actions {
+/* CONTENT */
+.pos-content {
+    flex: 1;
+    padding: 20px;
+}
+
+.app-wrapper {
     display: flex;
-    gap: 12px;
-    margin-top: 22px;
+    min-height: 100vh;
+    background: #f4f6f8;
 }
 
-.staff-submit {
-    flex: 1;
-    background: #ff9800;
-    border: none;
-    color: #fff;
-    padding: 10px;
-    border-radius: 8px;
-    font-weight: 500;
-    cursor: pointer;
+/* MENU TRÁI */
+.side-menu {
+    width: 200px;
+    background: #1e1e2f;
+    display: flex;
+    flex-direction: column;
+    padding: 15px 10px;
 }
 
-    .staff-submit:hover {
-        background: #e68900;
-    }
-
-.staff-cancel {
-    flex: 1;
+/* LOGO */
+.side-logo {
     text-align: center;
-    background: #f1f1f1;
-    color: #333;
-    padding: 10px;
-    border-radius: 8px;
-    text-decoration: none;
+    margin-bottom: 20px;
 }
 
-    .staff-cancel:hover {
-        background: #e0e0e0;
+    .side-logo img {
+        width: 90px;
     }
 
-/* ERROR */
-.error-box {
-    background: #ffe6e6;
-    color: #c62828;
-    padding: 10px;
+/* BUTTON MENU */
+.menu-btn {
+    background: #2a2a3d;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 10px;
     border-radius: 8px;
-    margin-bottom: 15px;
-    font-size: 14px;
+    text-align: center;
+    font-weight: 500;
+    transition: 0.2s;
 }
-/* ===== FORM THÊM NHÂN VIÊN - FORCE STYLE ===== */
 
-.staff-page {
+    .menu-btn:hover {
+        background: #ff9800;
+        color: #fff;
+    }
+
+    /* LOGOUT */
+    .menu-btn.logout {
+        margin-top: auto;
+        background: #e53935;
+    }
+
+        .menu-btn.logout:hover {
+            background: #c62828;
+        }
+
+/* CONTENT */
+.content-area {
+    flex: 1;
+    padding: 20px;
+}
+
+.layout-wrapper {
     display: flex;
-    justify-content: center;
-    margin-top: 60px;
+    min-height: 100vh;
+    background: #f4f6f8;
 }
 
-.staff-card {
-    width: 460px;
-    background: #fff;
-    padding: 32px 36px;
-    border-radius: 16px;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    background: #2c3e50;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
 }
 
-    /* TITLE */
-    .staff-card h2 {
-        font-size: 22px;
-        font-weight: 600;
-        margin-bottom: 6px;
+.sidebar-logo {
+    padding: 20px;
+    text-align: center;
+    background: #1a252f;
+}
+
+    .sidebar-logo img {
+        height: 60px;
+    }
+
+.sidebar a {
+    padding: 14px 20px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+    .sidebar a:hover {
+        background: #34495e;
+    }
+
+.sidebar .logout {
+    margin-top: auto;
+    background: #e74c3c;
+    text-align: center;
+    font-weight: 500;
+}
+
+    .sidebar .logout:hover {
+        background: #c0392b;
+    }
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 25px;
+}
+/* ================= SIDEBAR + LAYOUT POS ================= */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6f8;
+}
+
+/* SIDEBAR */
+.sidebar-pos {
+    width: 220px;
+    background: #1e1e2f;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 12px;
+}
+
+/* LOGO */
+.sidebar-logo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+    .sidebar-logo img {
+        width: 90px;
+    }
+
+/* BUTTON MENU */
+.sidebar-btn {
+    background: #2a2a3d;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+    .sidebar-btn:hover {
+        background: #ff9800;
+        color: #fff;
+    }
+
+    /* LOGOUT */
+    .sidebar-btn.logout {
+        margin-top: auto;
+        background: #e53935;
+    }
+
+        .sidebar-btn.logout:hover {
+            background: #c62828;
+        }
+
+/* CONTENT */
+.pos-content {
+    flex: 1;
+    padding: 20px;
+}
+body{
+    background: #fff !important;
+}
+
+.app-layout {
+    display: flex !important;
+}
+
+.pos-content {
+    display: block !important;
+    width: 100%;
+}
+/* ===== Sidebar ===== */
+.sidebar {
+    background: #121826;
+    min-height: 100vh;
+    padding-top: 16px;
+}
+
+    /* ===== Nút menu ===== */
+    .sidebar .nav-link {
         display: flex;
         align-items: center;
         gap: 10px;
+        margin: 10px 14px;
+        padding: 12px 14px;
+        color: #e9eef5 !important;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s ease;
     }
 
-.staff-desc {
-    font-size: 14px;
-    color: #666;
-    margin-bottom: 22px;
-}
-
-/* FORM GROUP */
-.staff-form-group {
-    margin-bottom: 18px;
-}
-
-    .staff-form-group label {
-        display: block;
-        font-weight: 500;
-        margin-bottom: 6px;
-    }
-
-    /* INPUT - ÉP STYLE */
-    .staff-form-group input {
-        width: 100% !important;
-        height: 44px;
-        padding: 10px 14px;
-        border-radius: 10px;
-        border: 1px solid #ccc;
-        font-size: 15px;
-        transition: all .2s ease;
-    }
-
-        .staff-form-group input:focus {
-            outline: none;
-            border-color: #ff9800;
-            box-shadow: 0 0 0 2px rgba(255,152,0,.2);
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.14);
+            border-color: rgba(255,255,255,0.18);
+            transform: translateX(2px);
         }
 
-/* BUTTONS */
-.staff-actions {
+        /* Active: nút đang ở trang đó */
+        .sidebar .nav-link.active {
+            background: #ff9800;
+            color: #141414 !important;
+            border-color: #ff9800;
+            box-shadow: 0 8px 18px rgba(255,152,0,0.28);
+        }
+
+/* chữ/tiêu đề trong content đừng nhạt */
+.admin-content h1, .admin-content h2, .admin-content h3 {
+    color: #111827;
+}
+/* ===== Admin action buttons (Nhan vien + QR) ===== */
+.admin-actions {
     display: flex;
     gap: 14px;
-    margin-top: 24px;
+    flex-wrap: wrap;
+    margin: 14px 0 18px;
 }
 
-.staff-submit {
-    flex: 1;
-    height: 46px;
-    background: linear-gradient(135deg, #ff9800, #ffb74d);
-    border: none;
+.admin-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 220px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 16px;
+    text-decoration: none !important;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+
+    .admin-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+        filter: brightness(1.03);
+    }
+
+/* Nút Nhân viên */
+.btn-employee {
+    background: linear-gradient(135deg, #2563eb, #60a5fa);
+    color: #fff !important;
+}
+
+/* Nút Cấu hình QR */
+.btn-qr {
+    background: linear-gradient(135deg, #16a34a, #86efac);
+    color: #052e16 !important;
+    border: 1px solid rgba(0,0,0,0.08);
+}
+.btn-delete {
+    background: #ef4444 !important;
+    color: #fff !important;
+    border: 0 !important;
     border-radius: 10px;
-    color: #fff;
-    font-weight: 600;
-    font-size: 15px;
+    padding: 6px 12px;
+    font-weight: 700;
     cursor: pointer;
 }
 
-    .staff-submit:hover {
-        opacity: .9;
+    .btn-delete:hover {
+        filter: brightness(0.95);
     }
 
-.staff-cancel {
-    flex: 1;
-    height: 46px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f1f1f1;
-    border-radius: 10px;
-    text-decoration: none;
-    color: #333;
-    font-weight: 500;
-}
-
-    .staff-cancel:hover {
-        background: #e0e0e0;
+    .btn-delete:disabled,
+    .btn-delete.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
-
-/* ERROR */
-.error-box {
-    background: #ffe6e6;
-    color: #c62828;
-    padding: 12px;
-    border-radius: 10px;
-    margin-bottom: 18px;
-    font-size: 14px;
-}
-

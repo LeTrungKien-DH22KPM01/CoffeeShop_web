@@ -1,0 +1,156 @@
+﻿@model CoffeeShop_web.Models.SANPHAM
+@{
+    ViewBag.Title = "Sửa món";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var dsDM = ViewBag.DanhMuc as IEnumerable<CoffeeShop_web.Models.DANHMUC>;
+}
+
+<style>
+    .form-card {
+        max-width: 560px;
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(0,0,0,.06);
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+        padding: 18px;
+    }
+
+    .form-title {
+        font-size: 22px;
+        font-weight: 900;
+        margin: 0 0 10px
+    }
+
+    .form-sub {
+        color: #6b7280;
+        font-size: 13px;
+        margin: 0 0 14px
+    }
+
+    .f-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px
+    }
+
+    .f-label {
+        font-weight: 900;
+        color: #374151;
+        font-size: 13px
+    }
+
+    .f-input {
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid #d1d5db;
+        outline: none
+    }
+
+        .f-input:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245,158,11,.18)
+        }
+
+    .btns {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 8px
+    }
+
+    .btnx {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 900;
+        cursor: pointer;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        transition: .15s;
+        text-decoration: none
+    }
+
+    .btn-primary {
+        background: #f59e0b;
+        color: #111827;
+        box-shadow: 0 10px 18px rgba(245,158,11,.25)
+    }
+
+        .btn-primary:hover {
+            filter: brightness(.96);
+            transform: translateY(-1px)
+        }
+
+    .btn-ghost {
+        background: #eef2ff;
+        color: #3730a3
+    }
+
+        .btn-ghost:hover {
+            filter: brightness(.98);
+            transform: translateY(-1px)
+        }
+
+    .alert {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(239,68,68,.08);
+        border: 1px solid rgba(239,68,68,.25);
+        color: #991b1b;
+        font-weight: 700;
+        margin-bottom: 12px
+    }
+</style>
+
+<div class="form-card">
+    <h2 class="form-title">✏️ Sửa món</h2>
+    <p class="form-sub">Cập nhật tên món, danh mục và giá.</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert">⚠️ @ViewBag.Error</div>
+    }
+
+    @using (Html.BeginForm("Edit", "SanPham", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.Hidden("id", Model.MaSanPham)
+
+        <div class="f-row">
+            <label class="f-label">Tên món</label>
+            <input class="f-input" name="tenSanPham" value="@Model.TenSanPham" />
+        </div>
+
+        <div class="f-row">
+            <label class="f-label">Danh mục</label>
+            <select class="f-input" name="maDanhMuc">
+                <option value="">-- Chọn danh mục --</option>
+                @if (dsDM != null)
+                {
+                    foreach (var dm in dsDM)
+                    {
+                        var selected = (Model.MaDanhMuc == dm.MaDanhMuc) ? "selected" : "";
+                        <option value="@dm.MaDanhMuc" @selected>@dm.TenDanhMuc</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="f-row">
+            <label class="f-label">Giá</label>
+            <input class="f-input" type="number" name="gia" value="@Model.Gia" />
+        </div>
+
+        <div class="f-row">
+            <label class="f-label">Hình ảnh (url hoặc tên file)</label>
+            <input class="f-input" name="hinhAnh" value="@Model.HinhAnh" />
+        </div>
+
+        <div class="btns">
+            <button class="btnx btn-primary" type="submit">💾 Lưu thay đổi</button>
+            <a class="btnx btn-ghost" href="@Url.Action("QuanLy","SanPham")">↩ Quay lại</a>
+        </div>
+    }
+</div>

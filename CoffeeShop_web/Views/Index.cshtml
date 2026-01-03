@@ -1,0 +1,15 @@
+﻿@{
+    ViewBag.Title = "Quản trị";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="padding:18px">
+    <h2 style="font-weight:900;margin-bottom:14px">⚙️ Trang quản trị</h2>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn btn-warning" href="@Url.Action("QuanLy","SanPham")">Quản lý món / giá</a>
+        <a class="btn btn-primary" href="@Url.Action("Index","DanhMuc")">Quản lý danh mục</a>
+        <a class="btn btn-info" href="@Url.Action("NhanVien","Admin")">Nhân viên</a>
+        <a class="btn btn-success" href="@Url.Action("PaymentConfig","Admin")">Cấu hình QR</a>
+    </div>
+</div>

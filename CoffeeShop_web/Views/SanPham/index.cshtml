@@ -1,10 +1,276 @@
 ﻿@model List<CoffeeShop_web.Models.SANPHAM>
 
+@using CoffeeShop_web.Models
+@using CoffeeShop_web.DAO
+
+@{
+    ViewBag.Title = "Bán hàng";
+
+    // cfg bây giờ là PaymentConfigVM
+    var cfg = PaymentConfigDAO.Get();
+
+    if (cfg == null)
+    {
+        cfg = new PaymentConfigVM
+        {
+            Id = 1,
+            BankCode = "VCB",
+            AccountNo = "",
+            AccountName = ""
+        };
+    }
+   
+
+    // ViewBag từ Controller (SanPhamController Index)
+    var customerPhone = (ViewBag.CustomerPhone ?? "").ToString();
+    var customerName = (ViewBag.CustomerName ?? "").ToString();
+
+    int vipPercent = 0, promoPercent = 0, manualPercent = 0, finalPercent = 0;
+    try { vipPercent = Convert.ToInt32(ViewBag.VipPercent ?? 0); } catch { }
+    try { promoPercent = Convert.ToInt32(ViewBag.PromoPercent ?? 0); } catch { }
+    try { manualPercent = Convert.ToInt32(ViewBag.ManualPercent ?? 0); } catch { }
+    try { finalPercent = Convert.ToInt32(ViewBag.FinalDiscountPercent ?? 0); } catch { }
+
+    var promosToday = ViewBag.PromosToday as System.Collections.IEnumerable;
+}
+
+@if (Session["Quyen"] != null && Session["Quyen"].ToString() == "Admin")
+{
+    <style>
+        .admin-shortcuts {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 10px 0 16px;
+            flex-wrap: wrap
+        }
+
+        .admin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 900;
+            text-decoration: none;
+            transition: .15s;
+            user-select: none;
+            border: 0
+        }
+
+        .admin-btn-orange {
+            background: #f59e0b;
+            color: #111827;
+            box-shadow: 0 10px 18px rgba(245,158,11,.25)
+        }
+
+            .admin-btn-orange:hover {
+                filter: brightness(.96);
+                transform: translateY(-1px)
+            }
+
+        .admin-btn-blue {
+            background: #eef2ff;
+            color: #3730a3
+        }
+
+            .admin-btn-blue:hover {
+                filter: brightness(.98);
+                transform: translateY(-1px)
+            }
+    </style>
+
+    <div class="admin-shortcuts">
+        <a class="admin-btn admin-btn-orange" href="@Url.Action("QuanLy","SanPham")">⚙ Quản lý món / giá</a>
+        <a class="admin-btn admin-btn-blue" href="@Url.Action("Index","DanhMuc")">📁 Quản lý danh mục</a>
+    </div>
+}
+
+<style>
+    /* ===== POS Discount Box ===== */
+    .discount-box {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        background: #fafafa;
+    }
+
+    .discount-title {
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .drow {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .dinput {
+        flex: 1;
+        min-width: 160px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        outline: none;
+        background: #fff;
+    }
+
+    .dbtn {
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 10px;
+        font-weight: 800;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .dbtn-blue {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .dbtn-gray {
+        background: #6b7280;
+        color: #fff;
+    }
+
+    .dbtn-orange {
+        background: #f59e0b;
+        color: #111;
+    }
+
+    .summary-chip {
+        margin-top: 10px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        padding: 8px 10px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    /* ===== Modal ===== */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        overflow: auto;
+        padding: 16px;
+    }
+
+    .modal {
+        width: min(1200px, 96vw);
+        height: min(92vh, 900px);
+        background: #fff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0,0,0,.25);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .modal-grid {
+        display: grid;
+        grid-template-columns: 1.2fr .8fr;
+        height: 100%;
+    }
+
+    .modal-left, .modal-right {
+        overflow: auto;
+    }
+
+    .modal-left {
+        padding: 18px;
+        border-right: 1px solid #eef2f7;
+    }
+
+    .modal-right {
+        padding: 18px;
+        background: #fbfcff;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .mbtn {
+        flex: 1;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 0;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .mbtn-gray {
+        background: #e5e7eb;
+    }
+
+    .mbtn-orange {
+        background: #f59e0b;
+    }
+
+    .mbtn-red {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .qr-img {
+        width: 100%;
+        max-width: 360px;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        padding: 12px;
+    }
+
+    .btn[disabled] {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #print-area, #print-area * {
+            visibility: visible;
+        }
+
+        #print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+    }
+</style>
+
 <div class="pos-container">
 
     <!-- ================= HÓA ĐƠN ================= -->
     <div class="bill-box">
-        <h3>Hóa đơn</h3>
+        <div class="bill-top">
+            <div>
+                <div class="bill-brand">CoffeeShopDB</div>
+                <h3 class="bill-title">Hóa đơn</h3>
+            </div>
+
+            <div class="bill-meta">
+                <div>Mã hóa đơn: <b id="bill-code">#0001</b></div>
+                <div>Ngày: <b id="bill-date">@DateTime.Now.ToString("dd/MM/yyyy")</b></div>
+                <div>Giờ: <b id="bill-time">@DateTime.Now.ToString("HH:mm:ss")</b></div>
+            </div>
+        </div>
 
         <table class="bill-table">
             <thead>
@@ -22,35 +288,142 @@
             </tbody>
         </table>
 
-        <div class="bill-info">
-            <div>Mã hóa đơn: <b>#1</b></div>
-            <div>Ngày: <b>@DateTime.Now.ToString("dd/MM/yyyy")</b></div>
-            <div>Giờ: <b>@DateTime.Now.ToString("HH:mm:ss")</b></div>
+        <!-- Tổng tiền + giảm -->
+        <div class="total">
+            Tạm tính: <b id="sub-total-money">0 đ</b>
+        </div>
+        <div class="total" style="margin-top:6px">
+            Giảm giá: <b id="discount-money">0 đ</b> (<span id="discount-percent">@finalPercent</span>%)
+        </div>
+        <div class="total" style="margin-top:6px">
+            Thành tiền: <b id="total-money">0 đ</b>
         </div>
 
-        <div class="total">
-            Tổng cộng: <b id="total-money">0 đ</b>
+        <!-- ✅ BOX VIP + KHUYẾN MÃI + DISCOUNT -->
+        <input type="hidden" id="hidden-final-percent" value="@finalPercent" />
+
+        @if (TempData["pos_ok"] != null)
+        {
+            <div style="background:#e7f8ee;border:1px solid #b8f0cc;padding:8px 10px;border-radius:10px;margin:10px 0">
+                @TempData["pos_ok"]
+            </div>
+        }
+        @if (TempData["pos_err"] != null)
+        {
+            <div style="background:#ffecec;border:1px solid #ffc1c1;padding:8px 10px;border-radius:10px;margin:10px 0">
+                @TempData["pos_err"]
+            </div>
+        }
+
+        <div class="discount-box">
+            <div class="discount-title">Khách hàng / Giảm giá</div>
+
+            <div class="drow">
+                <input id="vipPhone" class="dinput" value="@customerPhone" placeholder="SĐT khách hàng" />
+                <button type="button" id="btnLookup" class="dbtn dbtn-blue">Tìm</button>
+
+                @using (Html.BeginForm("ClearCustomerAndDiscount", "SanPham", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dbtn dbtn-gray">Reset</button>
+                }
+            </div>
+
+            <div id="vipInfo" style="margin-top:8px;font-size:14px">
+                @if (!string.IsNullOrWhiteSpace(customerName))
+                {
+                    <div>Khách: <b>@customerName</b> — VIP: <b>@vipPercent%</b></div>
+                }
+                else if (!string.IsNullOrWhiteSpace(customerPhone))
+                {
+                    <div>Chưa có khách trong hệ thống. Có thể đăng ký VIP.</div>
+                }
+                else
+                {
+                    <div>Chưa chọn khách.</div>
+                }
+            </div>
+
+            @using (Html.BeginForm("RegisterVip", "SanPham", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="phone" id="vipPhoneHidden" value="@customerPhone" />
+
+                <div class="drow" style="margin-top:8px">
+                    <input name="name" id="vipName" class="dinput" value="@customerName" placeholder="Tên khách (đăng ký VIP -20%)" />
+                    <button type="submit" class="dbtn dbtn-orange">Đăng ký VIP (-20%)</button>
+                </div>
+            }
+
+            <hr style="margin:10px 0" />
+
+            <!-- CTKM hôm nay -->
+            <div class="drow">
+                <div style="min-width:110px;font-weight:800">CTKM:</div>
+                @using (Html.BeginForm("ApplyPromo", "SanPham", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <select name="promoId" class="dinput" onchange="this.form.submit()">
+                        <option value="">-- Chọn CTKM hôm nay --</option>
+                        @if (promosToday != null)
+                        {
+                            foreach (var km in promosToday)
+                            {
+                                dynamic x = km;
+                                <option value="@x.MaKhuyenMai">@x.TenChuongTrinh (@x.PhanTramGiam%)</option>
+                            }
+                        }
+                    </select>
+                }
+            </div>
+
+            <!-- Manual discount -->
+            <div class="drow" style="margin-top:8px">
+                <div style="min-width:110px;font-weight:800">Mức giảm:</div>
+                @using (Html.BeginForm("ApplyManualDiscount", "SanPham", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <select name="percent" class="dinput" onchange="this.form.submit()">
+                        <option value="0">Không giảm</option>
+                        <option value="10">10%</option>
+                        <option value="20">20%</option>
+                        <option value="30">30%</option>
+                        <option value="40">40%</option>
+                        <option value="50">50%</option>
+                    </select>
+                }
+            </div>
+
+            <div class="summary-chip">
+                VIP: <b>@vipPercent%</b> |
+                CTKM: <b>@promoPercent%</b> |
+                Manual: <b>@manualPercent%</b>
+                <span style="float:right">Áp dụng: <b>@finalPercent%</b></span>
+            </div>
         </div>
 
         <div class="bill-actions">
-            <button class="btn temp">Tạm tính</button>
-            <button class="btn pay">Thanh toán</button>
+            <button id="btn-temp" class="btn temp" type="button" onclick="openModal('temp')" disabled>Tạm tính</button>
+            <button id="btn-pay" class="btn pay" type="button" onclick="openModal('pay')" disabled>Thanh toán</button>
         </div>
+
+        <!-- Form thanh toán -> gửi tongTien (TẠM TÍNH) lên server -->
+        <form id="payForm" method="post" action="@Url.Action("ThanhToan","SanPham")">
+            <input type="hidden" name="tongTien" id="payTongTien" value="0" />
+        </form>
     </div>
 
     <!-- ================= THỰC ĐƠN ================= -->
     <div class="menu-box">
         <h3>Thực đơn</h3>
 
-        <!-- TAB DANH MỤC -->
         <div class="menu-tabs">
-            <button class="tab active" onclick="filterLoai('all', this)">Tất cả</button>
-            <button class="tab" onclick="filterLoai('Tra', this)">Trà</button>
-            <button class="tab" onclick="filterLoai('Coffee', this)">Coffee</button>
-            <button class="tab" onclick="filterLoai('Latte', this)">Latte</button>
+            <button class="tab active" type="button" onclick="filterLoai('all', this)">Tất cả</button>
+            <button class="tab" type="button" onclick="filterLoai('Tra', this)">Trà</button>
+            <button class="tab" type="button" onclick="filterLoai('Coffee', this)">Coffee</button>
+            <button class="tab" type="button" onclick="filterLoai('Latte', this)">Latte</button>
         </div>
 
-        <!-- DANH SÁCH MÓN -->
         <div class="menu-grid">
             @foreach (var product in Model)
             {
@@ -58,21 +431,89 @@
                      data-loai="@product.Loai"
                      onclick="addToBill(@product.MaSanPham, '@product.TenSanPham', @product.Gia)">
 
-                    <!-- ẢNH -->
-                    <img src="@Url.Content("~/Image/" + (string.IsNullOrEmpty(product.HinhAnh)
-        ? "coffee_sua.jpg"
-        : product.HinhAnh))"
-                         style="width:120px;height:120px;object-fit:cover;border-radius:10px"
-                         onerror="this.onerror=null; onerror=null; this.src='@Url.Content("~/Image/coffee_sua.jpg")';" />
-
-                    <!-- TÊN -->
                     <div class="name">@product.TenSanPham</div>
-
-                    <!-- MÃ -->
-                    <!-- GIÁ -->
                     <div class="price">@product.Gia.ToString("N0") đ</div>
                 </div>
             }
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= MODAL BILL + QR ================= -->
+<div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-grid">
+
+            <!-- LEFT: BILL -->
+            <div class="modal-left" id="print-area">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                    <div>
+                        <div style="font-weight:900">CoffeeShopDB</div>
+                        <div style="font-size:26px;font-weight:900;margin-top:2px">Hóa đơn</div>
+                    </div>
+                    <div style="text-align:right;font-size:14px;line-height:1.5">
+                        <div>Mã hóa đơn: <b id="modal-bill-code">#0001</b></div>
+                        <div>Ngày: <b id="modal-bill-date"></b></div>
+                        <div>Giờ: <b id="modal-bill-time"></b></div>
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;border:1px dashed #cbd5e1;border-radius:14px;overflow:hidden">
+                    <table style="width:100%;border-collapse:collapse">
+                        <thead>
+                            <tr style="background:#f8fafc">
+                                <th style="text-align:left;padding:10px 12px">Tên món</th>
+                                <th style="text-align:center;padding:10px 12px;width:120px">Số lượng</th>
+                                <th style="text-align:right;padding:10px 12px;width:140px">Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-bill-body"></tbody>
+                    </table>
+
+                    <!-- Tổng/giảm/thành tiền -->
+                    <div style="padding:12px;border-top:1px solid #e5e7eb">
+                        <div style="display:flex;justify-content:space-between">
+                            <div style="font-weight:800">Tạm tính</div>
+                            <div style="font-weight:900" id="modal-subtotal">0 đ</div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:6px">
+                            <div style="font-weight:800">Giảm (<span id="modal-discount-percent">@finalPercent</span>%)</div>
+                            <div style="font-weight:900" id="modal-discount">0 đ</div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:18px">
+                            <div style="font-weight:900">Thành tiền</div>
+                            <div style="font-weight:900" id="modal-total">0 đ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions" style="margin-top:14px">
+                    <button class="mbtn mbtn-gray" type="button" onclick="closeModal()">Đóng</button>
+                    <button class="mbtn mbtn-orange" type="button" onclick="printBill()">In bill</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: QR -->
+            <div class="modal-right">
+                <div style="font-size:18px;font-weight:900;margin-bottom:6px">Thanh toán bằng QR</div>
+                <div style="color:#475569;margin-bottom:10px">Quét mã để chuyển khoản. Nội dung chuyển khoản sẽ tự có (mã bill).</div>
+
+                <img id="qr-img" class="qr-img" alt="QR" />
+
+                <div style="margin-top:12px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:14px;padding:12px">
+                    <div><b>Ngân hàng:</b> <span id="pay-bank">@cfg.BankCode</span></div>
+                    <div><b>Số TK:</b> <span id="pay-acc">@cfg.AccountNo</span></div>
+                    <div><b>Chủ TK:</b> <span id="pay-name">@cfg.AccountName</span></div>
+                    <div style="margin-top:8px"><b>Số tiền:</b> <span id="pay-amount">0 đ</span></div>
+                    <div><b>Nội dung:</b> <span id="pay-content">#0001</span></div>
+                </div>
+
+                <button id="btn-confirm-paid" class="mbtn mbtn-red" style="margin-top:14px" type="button" onclick="confirmPaid()">
+                    Xác nhận đã thanh toán
+                </button>
+            </div>
+
         </div>
     </div>
 </div>
@@ -80,19 +521,90 @@
 <script>
     let bill = {};
 
-    function addToBill(id, name, price) {
-        if (bill[id]) {
-            bill[id].qty++;
+    // ====== BILL NUMBER AUTO INCREMENT (RESET EACH DAY) ======
+    const BILLNO_KEY = "CoffeeShop_BillNo";
+    const BILLDATE_KEY = "CoffeeShop_BillDate";
+
+    function todayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}${m}${day}`;
+    }
+
+    let billNo = 1;
+
+    function initBillNo() {
+        const savedDate = localStorage.getItem(BILLDATE_KEY);
+        const t = todayKey();
+
+        if (savedDate !== t) {
+            billNo = 1;
+            localStorage.setItem(BILLDATE_KEY, t);
+            localStorage.setItem(BILLNO_KEY, "1");
         } else {
-            bill[id] = { name, price, qty: 1 };
+            billNo = parseInt(localStorage.getItem(BILLNO_KEY) || "1", 10);
+            if (isNaN(billNo) || billNo < 1) billNo = 1;
         }
+        setBillCodeUI();
+    }
+
+    function formatBillNo(n) {
+        return "#" + String(n).padStart(4, "0"); // #0001
+    }
+
+    function setBillCodeUI() {
+        const code = formatBillNo(billNo);
+        document.getElementById("bill-code").innerText = code;
+        document.getElementById("pay-content").innerText = code;
+        document.getElementById("modal-bill-code").innerText = code;
+    }
+
+    function nextBillNo() {
+        billNo += 1;
+        localStorage.setItem(BILLNO_KEY, String(billNo));
+        setBillCodeUI();
+    }
+
+    initBillNo();
+
+    // ====== DISCOUNT ======
+    function getDiscountPercent() {
+        const el = document.getElementById("hidden-final-percent");
+        let p = el ? parseInt(el.value || "0", 10) : 0;
+        if (isNaN(p) || p < 0) p = 0;
+        if (p > 100) p = 100;
+        return p;
+    }
+
+    function calcSubTotal() {
+        let total = 0;
+        for (let id in bill) total += bill[id].qty * bill[id].price;
+        return total;
+    }
+
+    function calcDiscountMoney(subTotal) {
+        const p = getDiscountPercent();
+        return Math.round(subTotal * p / 100);
+    }
+
+    function calcFinalTotal() {
+        const sub = calcSubTotal();
+        const disc = calcDiscountMoney(sub);
+        let final = sub - disc;
+        if (final < 0) final = 0;
+        return { sub, disc, final };
+    }
+
+    // ====== BILL FUNCTIONS ======
+    function addToBill(id, name, price) {
+        if (bill[id]) bill[id].qty++;
+        else bill[id] = { name, price, qty: 1 };
         renderBill();
     }
 
-    function increaseQty(id) {
-        bill[id].qty++;
-        renderBill();
-    }
+    function increaseQty(id) { bill[id].qty++; renderBill(); }
 
     function decreaseQty(id) {
         bill[id].qty--;
@@ -100,42 +612,43 @@
         renderBill();
     }
 
-    function removeItem(id) {
-        delete bill[id];
-        renderBill();
-    }
+    function removeItem(id) { delete bill[id]; renderBill(); }
 
     function renderBill() {
         let tbody = document.getElementById("bill-body");
         tbody.innerHTML = "";
-        let total = 0;
 
         for (let id in bill) {
             let item = bill[id];
             let money = item.qty * item.price;
-            total += money;
 
             tbody.innerHTML += `
                 <tr>
                     <td>${item.name}</td>
                     <td>
-                        <button onclick="decreaseQty(${id})">-</button>
+                        <button type="button" onclick="decreaseQty(${id})">-</button>
                         ${item.qty}
-                        <button onclick="increaseQty(${id})">+</button>
+                        <button type="button" onclick="increaseQty(${id})">+</button>
                     </td>
                     <td>${money.toLocaleString()} đ</td>
-                    <td>
-                        <button onclick="removeItem(${id})">❌</button>
-                    </td>
+                    <td><button type="button" onclick="removeItem(${id})">❌</button></td>
                 </tr>`;
         }
 
         if (Object.keys(bill).length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4">Chưa có mặt hàng nào</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" class="empty">Chưa có mặt hàng nào</td></tr>`;
         }
 
-        document.getElementById("total-money").innerText =
-            total.toLocaleString() + " đ";
+        const t = calcFinalTotal();
+
+        document.getElementById("sub-total-money").innerText = t.sub.toLocaleString() + " đ";
+        document.getElementById("discount-money").innerText = t.disc.toLocaleString() + " đ";
+        document.getElementById("total-money").innerText = t.final.toLocaleString() + " đ";
+
+        // enable/disable buttons
+        const hasItem = Object.keys(bill).length > 0;
+        document.getElementById("btn-temp").disabled = !hasItem;
+        document.getElementById("btn-pay").disabled = !hasItem;
     }
 
     function filterLoai(loai, btn) {
@@ -143,8 +656,161 @@
         btn.classList.add('active');
 
         document.querySelectorAll('.menu-item').forEach(item => {
-            item.style.display =
-                loai === 'all' || item.dataset.loai === loai ? 'block' : 'none';
+            item.style.display = (loai === 'all' || item.dataset.loai === loai) ? 'block' : 'none';
         });
     }
+
+    // ====== MODAL + QR ======
+    function nowTextDate() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yy = d.getFullYear();
+        return `${dd}/${mm}/${yy}`;
+    }
+    function nowTextTime() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        return `${hh}:${mi}:${ss}`;
+    }
+
+    function buildModalBill() {
+        const modalBody = document.getElementById("modal-bill-body");
+        modalBody.innerHTML = "";
+
+        if (Object.keys(bill).length === 0) {
+            modalBody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:16px;color:#64748b">Chưa có mặt hàng nào</td></tr>`;
+        } else {
+            for (let id in bill) {
+                const it = bill[id];
+                const money = it.qty * it.price;
+                modalBody.innerHTML += `
+                    <tr>
+                        <td style="padding:10px 12px">${it.name}</td>
+                        <td style="padding:10px 12px;text-align:center">${it.qty}</td>
+                        <td style="padding:10px 12px;text-align:right">${money.toLocaleString()} đ</td>
+                    </tr>
+                `;
+            }
+        }
+
+        const t = calcFinalTotal();
+        document.getElementById("modal-subtotal").innerText = t.sub.toLocaleString() + " đ";
+        document.getElementById("modal-discount").innerText = t.disc.toLocaleString() + " đ";
+        document.getElementById("modal-total").innerText = t.final.toLocaleString() + " đ";
+        document.getElementById("pay-amount").innerText = t.final.toLocaleString() + " đ";
+    }
+
+    // VietQR image (amount = thành tiền)
+    function updateQR() {
+        const bankCode = document.getElementById("pay-bank").innerText.trim();
+        const acc = document.getElementById("pay-acc").innerText.trim();
+        const name = document.getElementById("pay-name").innerText.trim();
+
+        const t = calcFinalTotal();
+        const amount = t.final; // thành tiền sau giảm
+
+        const addInfo = formatBillNo(billNo);
+        const url = `https://img.vietqr.io/image/${encodeURIComponent(bankCode)}-${encodeURIComponent(acc)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(name)}`;
+        document.getElementById("qr-img").src = url;
+    }
+
+    function openModal(mode) {
+        if (Object.keys(bill).length === 0) {
+            alert("⚠ Bạn chưa chọn món, không thể tạm tính / thanh toán!");
+            return;
+        }
+
+        document.getElementById("bill-date").innerText = nowTextDate();
+        document.getElementById("bill-time").innerText = nowTextTime();
+
+        document.getElementById("modal-bill-date").innerText = nowTextDate();
+        document.getElementById("modal-bill-time").innerText = nowTextTime();
+
+        buildModalBill();
+        updateQR();
+
+        // nếu là tạm tính thì ẩn nút xác nhận thanh toán
+        document.getElementById("btn-confirm-paid").style.display = (mode === 'pay') ? "block" : "none";
+
+        document.getElementById("modal-backdrop").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("modal-backdrop").style.display = "none";
+    }
+
+    function printBill() {
+        if (Object.keys(bill).length === 0) {
+            alert("⚠ Không có món thì không thể in hoá đơn!");
+            return;
+        }
+        window.print();
+    }
+
+    // ✅ Xác nhận đã thanh toán: submit về server để lưu HOADON
+    function confirmPaid() {
+        if (Object.keys(bill).length === 0) {
+            alert("⚠ Không có món thì không thể thanh toán!");
+            return;
+        }
+
+        const sub = calcSubTotal(); // gửi tạm tính lên server (server tự trừ theo session)
+        document.getElementById("payTongTien").value = sub;
+
+        // tăng billNo (vì đã trả tiền)
+        nextBillNo();
+
+        // submit về server
+        document.getElementById("payForm").submit();
+    }
+
+    // ====== Lookup VIP (AJAX) ======
+    (function () {
+        var btn = document.getElementById("btnLookup");
+        var phone = document.getElementById("vipPhone");
+        var phoneHidden = document.getElementById("vipPhoneHidden");
+        var info = document.getElementById("vipInfo");
+
+        function syncPhone() {
+            if (phoneHidden) phoneHidden.value = phone.value || "";
+        }
+
+        function lookup() {
+            syncPhone();
+            var p = (phone.value || "").trim();
+            if (!p) {
+                info.innerHTML = "Chưa nhập số điện thoại.";
+                return;
+            }
+
+            fetch("@Url.Action("LookupCustomer","SanPham")?phone=" + encodeURIComponent(p))
+                .then(r => r.json())
+                .then(d => {
+                    if (!d.ok) {
+                        info.innerHTML = d.msg || "Lỗi lookup";
+                        return;
+                    }
+                    if (d.found) {
+                        info.innerHTML = 'Khách: <b>' + (d.name || '') + '</b> — VIP: <b>' + d.percent + '%</b>';
+                        var nameInput = document.getElementById("vipName");
+                        if (nameInput && d.name) nameInput.value = d.name;
+                    } else {
+                        info.innerHTML = "Chưa có khách. Nhập tên và bấm Đăng ký VIP (-20%).";
+                    }
+                })
+                .catch(() => info.innerHTML = "Không gọi được LookupCustomer.");
+        }
+
+        if (btn) btn.addEventListener("click", lookup);
+        if (phone) phone.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); lookup(); }
+        });
+        if (phone) phone.addEventListener("input", syncPhone);
+    })();
+
+    // init
+    renderBill();
 </script>

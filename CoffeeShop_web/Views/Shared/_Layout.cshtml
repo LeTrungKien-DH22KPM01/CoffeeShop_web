@@ -1,67 +1,100 @@
 ﻿@inherits System.Web.Mvc.WebViewPage
-@{
-    Layout = null;
-}
-
-
-
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - CoffeeShop POS</title>
 
     <!-- CSS -->
-    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
-    <link href="~/Content/Site.css" rel="stylesheet" />
-    <link href="~/Content/pos.css" rel="stylesheet" />
-    <link href="~/Content/Admin.css" rel="stylesheet" /> <!-- 🔴 QUAN TRỌNG -->
+    <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/Content/Pos.css" />
+    <link rel="stylesheet" href="~/Content/Admin.css" />
+    <link rel="stylesheet" href="~/Content/admin.css" />
 </head>
 
-<body>
+@{
+    var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+    var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
 
-    @* ===== HEADER ===== *@
+    var quyen = Session["Quyen"] != null ? Session["Quyen"].ToString() : "";
+    var isAdmin = (quyen == "Admin");
+}
+
+<body>
     @if (Session["Username"] != null)
     {
-        <div class="pos-header">
-            <div class="logo">
-                <img src="~/Content/Image/logo2.jpg"
-                     alt="CoffeeShop POS"
-                     style="height:60px" />
-            </div>
+        <div class="app-layout">
 
-            <div class="user-box">
-                <span>@Session["Username"]</span>
+            <!-- ===== SIDEBAR ===== -->
+            <div class="sidebar">
+                <!-- Ai cũng thấy -->
+                <a class="nav-link @(controller == "SanPham" ? "active" : "")"
+                   href="@Url.Action("Index","SanPham")">
+                    🍹 Món
+                </a>
 
-                @if (Session["Quyen"]?.ToString() == "Admin")
+                <!-- ✅ Nhân viên + admin đều thấy: trang đăng ký VIP -->
+                <a class="nav-link @((controller == "KhachHangVip") ? "active" : "")"
+                   href="@Url.Action("Index","KhachHangVip")">
+                    👤 Khách hàng VIP
+                </a>
+
+                <!-- ✅ Chỉ ADMIN mới thấy -->
+                @if (isAdmin)
                 {
-                    <a href="@Url.Action("NhanVien","Admin")" class="admin-btn">
-                        Quản trị
+                    <a class="nav-link @((controller == "Admin" && action == "Index") ? "active" : "")"
+                       href="@Url.Action("Index","Admin")">
+                        ⚙️ Quản trị
                     </a>
 
+                    <a class="nav-link @((controller == "Admin" && action == "ChamCongLuong") ? "active" : "")"
+                       href="@Url.Action("ChamCongLuong","Admin")">
+                        🕒 Chấm công - Tính lương
+                    </a>
 
-                    <a href="@Url.Action("NhanVien","Admin")"
-                       class="admin-btn">
-                        Nhân viên
+                    <a class="nav-link @((controller == "Admin" && action == "KhachHang") ? "active" : "")"
+                       href="@Url.Action("KhachHang","Admin")">
+                        👤 Khách hàng (VIP) - Admin
+                    </a>
+
+                    <a class="nav-link @((controller == "Admin" && action == "KhuyenMai") ? "active" : "")"
+                       href="@Url.Action("KhuyenMai","Admin")">
+                        🎁 Khuyến mãi
                     </a>
                 }
+            </div>
 
-                <a href="@Url.Action("Logout","Auth")"
-                   class="logout-btn">
-                    Đăng xuất
-                </a>
+
+            <!-- ===== MAIN ===== -->
+            <div class="main-area">
+
+                <!-- HEADER -->
+                <div class="pos-header">
+                    <img src="~/Content/Image/logo2.jpg" class="logo-img" alt="logo" />
+                    <div class="top-right">
+                        <span class="username">@Session["Username"]</span>
+                        <a href="@Url.Action("Logout","Auth")" class="logout-btn">Đăng xuất</a>
+                    </div>
+                </div>
+
+                <!-- CONTENT -->
+                <div class="pos-content">
+                    @RenderBody()
+                </div>
+
             </div>
         </div>
     }
-
-    @* ===== MAIN CONTENT ===== *@
-    <div class="pos-main">
+    else
+    {
         @RenderBody()
-    </div>
+    }
 
-    <!-- JS -->
-    <script src="~/Scripts/jquery-1.10.2.min.js"></script>
+    <!-- Scripts -->
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
     <script src="~/Scripts/bootstrap.min.js"></script>
 
+    @RenderSection("scripts", required: false)
 </body>
 </html>

@@ -1,5 +1,45 @@
-﻿<div class="form-group">
-    <label>Hình ảnh (URL)</label>
-    <input type="text" name="HinhAnh" class="form-control"
-           placeholder="/Content/Image/tra.jpg" />
-</div>
+﻿@{
+    ViewBag.Title = "Thêm món";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var dsDM = ViewBag.DanhMuc as System.Collections.IEnumerable;
+}
+
+<h2>Thêm món</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div style="color:red; margin:10px 0;">@ViewBag.Error</div>
+}
+
+@using (Html.BeginForm("Create", "SanPham", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div style="max-width:520px;">
+        <label>Tên món</label>
+        <input name="tenSanPham" class="form-control" />
+
+        <br />
+        <label>Danh mục</label>
+        <select name="maDanhMuc" class="form-control">
+            @foreach (var dm in dsDM)
+            {
+                <option value="@dm.GetType().GetProperty("MaDanhMuc").GetValue(dm, null)">
+                    @dm.GetType().GetProperty("TenDanhMuc").GetValue(dm, null)
+                </option>
+            }
+        </select>
+
+        <br />
+        <label>Giá</label>
+        <input name="gia" type="number" class="form-control" min="0" />
+
+        <br />
+        <label>Hình ảnh (tên file/đường dẫn)</label>
+        <input name="hinhAnh" class="form-control" placeholder="vd: trasua.jpg" />
+
+        <br />
+        <button class="btn btn-primary">Lưu</button>
+        <a class="btn btn-default" href="@Url.Action("QuanLy","SanPham")">Quay lại</a>
+    </div>
+}

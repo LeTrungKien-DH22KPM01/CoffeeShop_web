@@ -1,0 +1,280 @@
+﻿@model CoffeeShop_web.Models.ChamCongLuongVM
+@{
+    ViewBag.Title = "Chấm công - Tính lương";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .cc-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 6px 18px rgba(0,0,0,.06);
+        margin-bottom: 16px;
+    }
+
+    .cc-title {
+        font-weight: 900;
+        font-size: 26px;
+        margin-bottom: 12px;
+    }
+
+    .btn-save-strong {
+        background: linear-gradient(135deg,#22c55e,#16a34a);
+        border: none;
+        color: #fff;
+        font-weight: 900;
+        padding: 12px 18px;
+        border-radius: 14px;
+        box-shadow: 0 10px 20px rgba(22,163,74,.25);
+    }
+
+        .btn-save-strong:hover {
+            filter: brightness(.95);
+            color: #fff;
+        }
+
+    .btn-danger-soft {
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-weight: 800;
+        border-radius: 10px;
+        padding: 6px 12px;
+    }
+
+    .list-emp {
+        max-height: 420px;
+        overflow: auto;
+        border: 1px solid #eee;
+        border-radius: 12px;
+    }
+
+        .list-emp a {
+            display: block;
+            padding: 10px 12px;
+            text-decoration: none;
+            border-bottom: 1px solid #f2f2f2;
+            color: #111;
+            font-weight: 800;
+        }
+
+            .list-emp a:hover {
+                background: #f8fafc;
+            }
+
+            .list-emp a.active {
+                background: #fff7ed;
+                color: #9a3412;
+            }
+
+    .pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        font-weight: 900;
+    }
+</style>
+
+<div style="padding:18px">
+    <div class="cc-title">🕒 Chấm công - Tính lương</div>
+
+    @if (TempData["ok"] != null)
+    {
+        <div class="alert alert-success" style="border-radius:12px">@TempData["ok"]</div>
+    }
+
+    <!-- ================= CHẤM CÔNG NGÀY ================= -->
+    <div class="cc-card">
+        <div style="font-weight:900;font-size:18px;margin-bottom:10px">Chấm công theo ca (mỗi ca 5 tiếng)</div>
+
+        @using (Html.BeginForm("SaveChamCong", "Admin", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <!-- Giữ đúng tháng đang xem + nhân viên payroll đang xem -->
+            <input type="hidden" name="month" value="@Model.Month" />
+            <input type="hidden" name="payrollEmp" value="@Model.PayrollEmployeeId" />
+
+            <!-- hidden false để checkbox không tick vẫn gửi -->
+            <input type="hidden" name="sang" value="false" />
+            <input type="hidden" name="trua" value="false" />
+            <input type="hidden" name="toi" value="false" />
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+                <div>
+                    <div style="font-weight:800;margin-bottom:6px">Ngày</div>
+                    <input type="date" class="form-control" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div>
+                    <div style="font-weight:800;margin-bottom:6px">Nhân viên (tên đăng nhập)</div>
+                    <select class="form-control" name="empId">
+                        @if (Model.Employees == null || Model.Employees.Count == 0)
+                        {
+                            <option value="">(Chưa có nhân viên)</option>
+                        }
+                        else
+                        {
+                            foreach (var e in Model.Employees)
+                            {
+                                <option value="@e.EmployeeId" @(e.EmployeeId == Model.EmployeeId ? "selected" : "")>
+                                    @e.Username
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <hr />
+
+            <div style="display:flex;gap:18px;flex-wrap:wrap">
+                <label style="display:flex;gap:8px;align-items:center;font-weight:900">
+                    <input type="checkbox" name="sang" value="true" @(Model.Sang ? "checked" : "") />
+                    Ca Sáng (07:00 - 12:00)
+                </label>
+
+                <label style="display:flex;gap:8px;align-items:center;font-weight:900">
+                    <input type="checkbox" name="trua" value="true" @(Model.Trua ? "checked" : "") />
+                    Ca Trưa (12:00 - 17:00)
+                </label>
+
+                <label style="display:flex;gap:8px;align-items:center;font-weight:900">
+                    <input type="checkbox" name="toi" value="true" @(Model.Toi ? "checked" : "") />
+                    Ca Tối (17:00 - 22:00)
+                </label>
+            </div>
+
+            <div style="margin-top:14px">
+                <button type="submit" class="btn-save-strong">💾 Lưu chấm công</button>
+            </div>
+        }
+    </div>
+
+    <!-- ================= TÍNH LƯƠNG THÁNG ================= -->
+    <div class="cc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div style="font-weight:900;font-size:18px">🧾 Tính lương theo tháng</div>
+            <div class="pill">
+                Tổng ca: @Model.PayrollTotalShifts |
+                Tổng giờ: @Model.PayrollTotalHours |
+                Đơn giá: @String.Format("{0:N0}", Model.HourlyRate)đ/giờ |
+                Lương: <b>@String.Format("{0:N0}", Model.PayrollPay)đ</b>
+            </div>
+        </div>
+
+        <!-- Form chọn tháng + bấm tính lương -->
+        <form method="get" action="@Url.Action("ChamCongLuong","Admin")"
+              style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px">
+            <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="emp" value="@Model.EmployeeId" />
+            <input type="hidden" name="payrollEmp" value="@Model.PayrollEmployeeId" />
+
+            <div>
+                <div style="font-weight:800;margin-bottom:6px">Tháng</div>
+                <input type="month" class="form-control" name="month" value="@Model.Month" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="border-radius:12px;font-weight:900">
+                🧮 Tính lương
+            </button>
+
+        </form>
+
+        <div style="display:grid;grid-template-columns:280px 1fr;gap:14px;margin-top:14px">
+            <!-- LIST NHÂN VIÊN -->
+            <div>
+                <div style="font-weight:900;margin-bottom:8px">Danh sách nhân viên</div>
+                <div class="list-emp">
+                    @foreach (var e in Model.Employees)
+                    {
+                        var active = (e.EmployeeId == Model.PayrollEmployeeId) ? "active" : "";
+                        <a class="@active"
+                           href="@Url.Action("ChamCongLuong","Admin",
+                            new { date = Model.Date.ToString("yyyy-MM-dd"), emp = Model.EmployeeId, month = Model.Month, payrollEmp = e.EmployeeId })">
+                            👤 @e.Username
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- BẢNG CHẤM CÔNG THÁNG (SỬA/XOÁ) -->
+            <div>
+                <div style="font-weight:900;margin-bottom:8px">
+                    Bảng chấm công tháng @Model.Month (có thể sửa / xoá)
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered" style="background:#fff">
+                        <thead>
+                            <tr style="font-weight:900;background:#f8fafc">
+                                <th style="width:120px">Ngày</th>
+                                <th style="width:90px">Sáng</th>
+                                <th style="width:90px">Trưa</th>
+                                <th style="width:90px">Tối</th>
+                                <th style="width:90px">Ca</th>
+                                <th style="width:90px">Giờ</th>
+                                <th style="width:220px">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model.PayrollDays)
+                            {
+                                var fid = "f_" + d.Date.ToString("yyyyMMdd");
+                                <tr>
+                                    <td>@d.Date.ToString("dd/MM")</td>
+
+                                    <td><input type="checkbox" form="@fid" name="sang" value="true" @(d.Sang ? "checked" : "") /></td>
+                                    <td><input type="checkbox" form="@fid" name="trua" value="true" @(d.Trua ? "checked" : "") /></td>
+                                    <td><input type="checkbox" form="@fid" name="toi" value="true" @(d.Toi ? "checked" : "") /></td>
+
+                                    <td><b>@d.Shifts</b></td>
+                                    <td><b>@d.Hours</b></td>
+
+                                    <td style="display:flex;gap:8px;flex-wrap:wrap">
+                                        @using (Html.BeginForm("SaveChamCong", "Admin", FormMethod.Post, new { id = fid }))
+                                        {
+                                            @Html.AntiForgeryToken()
+
+                                            <!-- giữ tháng + payrollEmp -->
+                                            <input type="hidden" name="month" value="@Model.Month" />
+                                            <input type="hidden" name="payrollEmp" value="@Model.PayrollEmployeeId" />
+                                            <input type="hidden" name="month" value="@Model.Month" />
+                                            <input type="hidden" name="payrollEmp" value="@Model.PayrollEmployeeId" />
+
+                                            <!-- checkbox hidden false -->
+                                            <input type="hidden" name="sang" value="false" />
+                                            <input type="hidden" name="trua" value="false" />
+                                            <input type="hidden" name="toi" value="false" />
+
+                                            <input type="hidden" name="date" value="@d.Date.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="empId" value="@Model.PayrollEmployeeId" />
+
+                                            <button type="submit" class="btn btn-success" style="border-radius:10px;font-weight:900">Lưu</button>
+                                        }
+
+                                        @using (Html.BeginForm("DeleteChamCongDay", "Admin", FormMethod.Post))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="date" value="@d.Date.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="empId" value="@Model.PayrollEmployeeId" />
+                                            <input type="hidden" name="month" value="@Model.Month" />
+                                            <input type="hidden" name="payrollEmp" value="@Model.PayrollEmployeeId" />
+                                            <button type="submit" class="btn-danger-soft">Xoá</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info" style="margin-top:12px;border-radius:12px">
+                 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

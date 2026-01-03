@@ -1,0 +1,123 @@
+﻿@model CoffeeShop_web.Models.PaymentConfigVM
+@{
+    ViewBag.Title = "Cấu hình QR";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // nếu bạn có layout khác thì đổi lại
+}
+
+<style>
+    .card {
+        max-width: 720px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+        padding: 18px;
+    }
+
+    .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .col {
+        flex: 1 1 220px;
+    }
+
+    .lbl {
+        font-weight: 800;
+        margin: 10px 0 6px;
+        display: block;
+    }
+
+    .ipt {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        outline: none;
+    }
+
+    .actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .btnx {
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 0;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #f59e0b;
+    }
+
+    .btn-back {
+        background: #e5e7eb;
+    }
+
+    .ok {
+        background: #ecfdf5;
+        border: 1px solid #10b981;
+        color: #065f46;
+        padding: 10px 12px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+
+    .err {
+        background: #fef2f2;
+        border: 1px solid #ef4444;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<h2 style="font-weight:900;margin:14px 0;">🧾 Cấu hình QR thanh toán</h2>
+
+<div class="card">
+    @if (TempData["ok"] != null)
+    {
+        <div class="ok">@TempData["ok"]</div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div class="err">@ViewBag.Error</div>
+    }
+
+    @using (Html.BeginForm("PaymentConfig", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+       
+}
+
+    {
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(m => m.Id)
+
+    <div class="row">
+        <div class="col">
+            <label class="lbl">Mã ngân hàng (BankCode)</label>
+            @Html.TextBoxFor(m => m.BankCode, new { @class = "ipt", placeholder = "VD: VCB, ACB, BIDV..." })
+        </div>
+        <div class="col">
+            <label class="lbl">Số tài khoản (AccountNo)</label>
+            @Html.TextBoxFor(m => m.AccountNo, new { @class = "ipt", placeholder = "Nhập số tài khoản" })
+        </div>
+    </div>
+
+    <label class="lbl">Chủ tài khoản (AccountName)</label>
+    @Html.TextBoxFor(m => m.AccountName, new { @class = "ipt", placeholder = "VD: NGUYEN VAN A" })
+
+    <div class="actions">
+        <button type="button" class="btnx btn-back" onclick="history.back()">⬅ Quay lại</button>
+        <button type="submit" class="btnx btn-save">💾 Lưu cấu hình</button>
+    </div>
+    }
+</div>

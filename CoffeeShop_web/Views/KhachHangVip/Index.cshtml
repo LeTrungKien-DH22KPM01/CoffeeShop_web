@@ -1,0 +1,208 @@
+﻿@{
+    ViewBag.Title = "Khách hàng VIP";
+}
+
+<style>
+    .vip-wrap {
+        max-width: 980px;
+        margin: 24px auto;
+        padding: 0 14px;
+    }
+
+    .vip-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 18px 50px rgba(0,0,0,.08);
+        border: 1px solid #eef2f7;
+        overflow: hidden;
+    }
+
+    .vip-head {
+        padding: 18px 20px;
+        background: linear-gradient(135deg, #0f172a, #1f2937);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .vip-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 22px;
+        font-weight: 900;
+        margin: 0;
+    }
+
+    .vip-badge {
+        background: rgba(245,158,11,.18);
+        border: 1px solid rgba(245,158,11,.35);
+        color: #fbbf24;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 900;
+        font-size: 13px;
+    }
+
+    .vip-body {
+        padding: 18px 20px 20px;
+    }
+
+    .vip-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .vip-field label {
+        font-weight: 800;
+        margin-bottom: 6px;
+        display: block;
+        font-size: 13px;
+        color: #0f172a;
+    }
+
+    .vip-input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        outline: none;
+    }
+
+        .vip-input:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245,158,11,.18);
+        }
+
+    .vip-btn {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 0;
+        font-weight: 900;
+        cursor: pointer;
+        min-width: 180px;
+        background: #f59e0b;
+        color: #111827;
+        box-shadow: 0 10px 18px rgba(245,158,11,.25);
+    }
+
+        .vip-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+    .vip-note {
+        margin-top: 12px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: #334155;
+        font-weight: 600;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        line-height: 1.5;
+    }
+
+    .vip-alert {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-weight: 800;
+    }
+
+        .vip-alert.ok {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .vip-alert.err {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+    @@media (max-width:768px) {
+        .vip-grid {
+            grid-template-columns: 1fr
+        }
+
+        .vip-btn {
+            width: 100%;
+            min-width: unset
+        }
+    }
+</style>
+
+<div class="vip-wrap">
+    <div class="vip-card">
+        <div class="vip-head">
+            <div class="vip-title">
+                <span style="font-size:24px">👤</span> Khách hàng VIP
+            </div>
+            <div class="vip-badge">Giảm mặc định: -20%</div>
+        </div>
+
+        <div class="vip-body">
+
+            @if (TempData["pos_ok"] != null)
+            {<div class="vip-alert ok">@TempData["pos_ok"]</div>}
+            @if (TempData["pos_err"] != null)
+            {<div class="vip-alert err">@TempData["pos_err"]</div>}
+
+            <form method="post" action="@Url.Action("RegisterVip","SanPham")">
+                @Html.AntiForgeryToken()
+
+                <div class="vip-grid">
+                    <div class="vip-field">
+                        <label>Số điện thoại</label>
+                        <input class="vip-input" name="phone" id="vip-phone" placeholder="Nhập số điện thoại..." autocomplete="off" />
+                    </div>
+
+                    <div class="vip-field">
+                        <label>Tên khách</label>
+                        <input class="vip-input" name="name" id="vip-name" placeholder="Nhập tên khách để đăng ký VIP..." autocomplete="off" />
+                    </div>
+
+                    <button class="vip-btn" type="submit" id="vip-submit" disabled>
+                        ⭐ Đăng ký VIP (-20%)
+                    </button>
+                </div>
+
+                <div class="vip-note">
+                    <span style="font-size:18px">ℹ️</span>
+                    <div>
+                        Nhân viên chỉ được <b>thêm/đăng ký VIP</b>. Sửa/xoá chỉ dành cho <b>Admin</b>.
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const phone = document.getElementById('vip-phone');
+        const name = document.getElementById('vip-name');
+        const btn = document.getElementById('vip-submit');
+
+        function normalizePhone(v) { return (v || '').replace(/\s+/g, ''); }
+        function validate() {
+            const p = normalizePhone(phone.value);
+            const n = (name.value || '').trim();
+            btn.disabled = !(p.length >= 9 && n.length >= 2);
+        }
+        phone.addEventListener('input', validate);
+        name.addEventListener('input', validate);
+        validate();
+    })();
+</script>
+

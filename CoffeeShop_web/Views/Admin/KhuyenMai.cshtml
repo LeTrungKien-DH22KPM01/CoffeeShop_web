@@ -1,0 +1,119 @@
+﻿@model CoffeeShop_web.Models.KhuyenMaiVM
+@{
+    ViewBag.Title = "Khuyến mãi";
+    var list = ViewBag.List as System.Collections.IEnumerable;
+    bool isEdit = Model != null && Model.MaKhuyenMai > 0;
+}
+
+<div style="max-width:900px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)">
+    <h2 style="margin:0 0 12px">🎁 Chương trình khuyến mãi</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:#e7f8ee;border:1px solid #b8f0cc;padding:10px;border-radius:10px;margin:10px 0">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div style="background:#ffecec;border:1px solid #ffc1c1;padding:10px;border-radius:10px;margin:10px 0">
+            @TempData["Error"]
+        </div>
+    }
+
+    @using (Html.BeginForm("SaveKhuyenMai", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(x => x.MaKhuyenMai)
+
+        <div style="margin:10px 0">
+            <label><b>Tên chương trình</b></label>
+            @Html.TextBoxFor(x => x.TenChuongTrinh, new { style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:240px">
+                <label><b>Ngày áp dụng</b></label>
+                @Html.TextBoxFor(x => x.NgayApDung, "{0:yyyy-MM-dd}", new { type = "date", style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+            </div>
+
+            <div style="flex:1;min-width:240px">
+                <label><b>% Giảm</b> (10/20/30/40/50)</label>
+                @Html.DropDownListFor(x => x.PhanTramGiam,
+                    new SelectList(new[] { 10, 20, 30, 40, 50 }),
+                    new { style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+            </div>
+        </div>
+
+        <div style="margin:10px 0">
+            <label><b>Khuyến mãi gì / Mô tả</b></label>
+            @Html.TextBoxFor(x => x.MoTa, new { style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+        </div>
+
+        <div style="margin:10px 0">
+            <label>
+                @Html.CheckBoxFor(x => x.TrangThai) <b>Đang áp dụng</b>
+            </label>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+            <button type="submit" style="padding:10px 14px;border:0;border-radius:12px;background:#f59e0b;font-weight:800;cursor:pointer">
+                @(isEdit ? "Lưu sửa khuyến mãi" : "Thêm khuyến mãi")
+            </button>
+
+            @if (isEdit)
+            {
+                <a href="@Url.Action("KhuyenMai","Admin")" style="text-decoration:none">Huỷ sửa</a>
+            }
+        </div>
+    }
+
+    <hr style="margin:18px 0" />
+
+    <h3 style="margin:0 0 10px">Danh sách khuyến mãi</h3>
+
+    <table class="table table-bordered" style="background:#fff">
+        <thead>
+            <tr>
+                <th>Tên</th>
+                <th>Ngày áp dụng</th>
+                <th>% giảm</th>
+                <th>Mô tả</th>
+                <th>Trạng thái</th>
+                <th style="width:170px">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (list != null)
+            {
+                foreach (dynamic x in list)
+                {
+                    <tr>
+                        <td>@x.TenChuongTrinh</td>
+                        <td>@(((DateTime)x.NgayApDung).ToString("dd/MM/yyyy"))</td>
+                        <td>@x.PhanTramGiam%</td>
+                        <td>@x.MoTa</td>
+                        <td>@(x.TrangThai ? "Đang dùng" : "Tắt")</td>
+                        <td style="display:flex;gap:8px">
+                            <a class="btn btn-sm btn-warning"
+                               href="@Url.Action("KhuyenMai","Admin", new { id = x.MaKhuyenMai })">
+                                Sửa
+                            </a>
+
+                            @using (Html.BeginForm("XoaKhuyenMai", "Admin", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maKhuyenMai" value="@x.MaKhuyenMai" />
+                                <button type="submit" class="btn-delete"
+                                        onclick="return confirm('Xoá khuyến mãi này?')">
+                                    Xoá
+                                </button>
+
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

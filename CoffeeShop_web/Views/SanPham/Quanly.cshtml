@@ -1,0 +1,292 @@
+﻿@model IEnumerable<CoffeeShop_web.Models.SanPhamQuanLyVM>
+@{
+    ViewBag.Title = "Quản lý món / giá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var dsDM = ViewBag.DanhMuc as IEnumerable<CoffeeShop_web.Models.DANHMUC>;
+    var total = Model == null ? 0 : Model.Count();
+}
+
+<style>
+    .spm-wrap {
+        max-width: 1100px
+    }
+
+    .spm-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin: 12px 0 18px;
+        gap: 12px;
+        flex-wrap: wrap
+    }
+
+    .spm-title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 900
+    }
+
+    .spm-sub {
+        margin: 6px 0 0;
+        color: #6b7280;
+        font-size: 13px
+    }
+
+    .spm-badge {
+        background: rgba(245,158,11,.12);
+        border: 1px solid rgba(245,158,11,.35);
+        color: #92400e;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 900;
+        font-size: 12px
+    }
+
+    .spm-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+        border: 1px solid rgba(0,0,0,.06);
+        overflow: hidden
+    }
+
+    .spm-cardhead {
+        padding: 14px 16px;
+        background: linear-gradient(135deg,rgba(31,41,55,.06),rgba(245,158,11,.10));
+        border-bottom: 1px solid rgba(0,0,0,.06);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap
+    }
+
+    .spm-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap
+    }
+
+    .spm-btn {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 900;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: .15s;
+        text-decoration: none;
+        user-select: none
+    }
+
+    .spm-btn-primary {
+        background: #f59e0b;
+        color: #111827;
+        box-shadow: 0 10px 18px rgba(245,158,11,.25)
+    }
+
+        .spm-btn-primary:hover {
+            filter: brightness(.96);
+            transform: translateY(-1px)
+        }
+
+    .spm-btn-ghost {
+        background: #eef2ff;
+        color: #3730a3
+    }
+
+        .spm-btn-ghost:hover {
+            filter: brightness(.98);
+            transform: translateY(-1px)
+        }
+
+    .spm-filter {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap
+    }
+
+    .spm-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 8px 12px;
+        min-width: 260px
+    }
+
+        .spm-search input {
+            border: 0;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+            background: transparent
+        }
+
+    .spm-select {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 9px 12px;
+        outline: none;
+        background: #fff
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0
+    }
+
+    thead th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #6b7280;
+        background: #fafafa;
+        border-bottom: 1px solid #eee;
+        padding: 12px 14px;
+        text-align: left
+    }
+
+    tbody td {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 12px 14px
+    }
+
+    tbody tr:hover {
+        background: rgba(245,158,11,.06)
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(59,130,246,.10);
+        border: 1px solid rgba(59,130,246,.25);
+        color: #1d4ed8;
+        font-weight: 900;
+        font-size: 12px
+    }
+
+    .mini {
+        border: 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: .15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px
+    }
+
+    .mini-edit {
+        background: rgba(245,158,11,.14);
+        color: #92400e
+    }
+
+        .mini-edit:hover {
+            filter: brightness(.95);
+            transform: translateY(-1px)
+        }
+
+    .mini-del {
+        background: rgba(239,68,68,.12);
+        color: #991b1b
+    }
+
+        .mini-del:hover {
+            filter: brightness(.95);
+            transform: translateY(-1px)
+        }
+</style>
+
+<div class="spm-wrap">
+    <div class="spm-head">
+        <div>
+            <h2 class="spm-title">Quản lý món / giá</h2>
+            <p class="spm-sub">Thêm / sửa / xoá món và cập nhật giá. Có tìm kiếm và lọc theo danh mục.</p>
+        </div>
+        <div class="spm-badge">🍽 Tổng món: @total</div>
+    </div>
+
+    <div class="spm-card">
+        <div class="spm-cardhead">
+            <div class="spm-actions">
+                <a class="spm-btn spm-btn-primary" href="@Url.Action("Create","SanPham")">➕ Thêm món</a>
+                <a class="spm-btn spm-btn-ghost" href="@Url.Action("Index","DanhMuc")">📁 Quản lý danh mục</a>
+            </div>
+
+            <div class="spm-filter">
+                <div class="spm-search">
+                    🔎 <input id="spSearch" type="text" placeholder="Tìm theo tên món..." onkeyup="filterSP()" />
+                </div>
+
+                <select id="dmFilter" class="spm-select" onchange="filterSP()">
+                    <option value="">Tất cả danh mục</option>
+                    @if (dsDM != null)
+                    {
+                        foreach (var dm in dsDM)
+                        {
+                            <option value="@dm.MaDanhMuc">@dm.TenDanhMuc</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <table id="spTable">
+            <thead>
+                <tr>
+                    <th style="width:140px;">Mã</th>
+                    <th>Danh mục</th>
+                    <th>Tên món</th>
+                    <th style="width:160px;">Giá</th>
+                    <th style="width:200px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sp in Model)
+                {
+                    <tr data-dm="@sp.MaDanhMuc">
+                        <td><span class="pill">#@sp.MaSanPham</span></td>
+                        <td>@sp.TenDanhMuc</td>
+                        <td class="sp-name">@sp.TenSanPham</td>
+                        <td>@String.Format("{0:N0} đ", sp.Gia)</td>
+                        <td>
+                            <a class="mini mini-edit" href="@Url.Action("Edit","SanPham", new { id = sp.MaSanPham })">✏️ Sửa</a>
+
+                            @using (Html.BeginForm("Delete", "SanPham", FormMethod.Post, new { style = "display:inline-block; margin-left:6px;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("id", sp.MaSanPham)
+                                <button class="mini mini-del" onclick="return confirm('Xóa món này?');">🗑 Xóa</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function filterSP() {
+        var txt = document.getElementById("spSearch").value.toLowerCase();
+        var dm = document.getElementById("dmFilter").value;
+        var rows = document.querySelectorAll("#spTable tbody tr");
+
+        rows.forEach(function (r) {
+            var name = r.querySelector(".sp-name").innerText.toLowerCase();
+            var dmRow = r.getAttribute("data-dm");
+            var okTxt = name.includes(txt);
+            var okDm = (dm === "" || dmRow === dm);
+            r.style.display = (okTxt && okDm) ? "" : "none";
+        });
+    }
+</script>

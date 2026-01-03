@@ -1,0 +1,69 @@
+﻿@model CoffeeShop_web.Models.AdminDashboardVM
+@using System.Web.Helpers
+
+@{
+    ViewBag.Title = "Quản trị";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="padding:18px">
+    <h2 style="font-weight:900;margin-bottom:14px">⚙️ Quản trị</h2>
+
+    <!-- Nút nhanh -->
+    <div class="admin-actions">
+        <a class="admin-action-btn btn-employee" href="@Url.Action("NhanVien","Admin")">👤 Nhân viên</a>
+        <a class="admin-action-btn btn-qr" href="@Url.Action("PaymentConfig","Admin")">✅ Cấu hình QR</a>
+    </div>
+
+    <!-- Thống kê (nếu bạn vẫn muốn hiển thị) -->
+    <div class="row" style="margin-bottom:16px">
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="text-muted">Doanh thu hôm nay</div>
+                    <div style="font-size:28px;font-weight:800">@Model.RevenueToday.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="text-muted">Số đơn hôm nay</div>
+                    <div style="font-size:28px;font-weight:800">@Model.OrdersToday</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="text-muted">Tổng nhân viên</div>
+                    <div style="font-size:28px;font-weight:800">@Model.TotalEmployees</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart (nếu bạn vẫn muốn hiển thị) -->
+    <div class="panel panel-default" style="margin-bottom:16px">
+        <div class="panel-heading" style="font-weight:800">Doanh thu 7 ngày</div>
+        <div class="panel-body">
+            <canvas id="revenueChart" height="90"></canvas>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = @Html.Raw(Json.Encode(Model.RevenueLabels));
+        const values = @Html.Raw(Json.Encode(Model.RevenueValues));
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: { labels, datasets: [{ label: 'Doanh thu', data: values, tension: 0.3 }] },
+            options: { responsive: true }
+        });
+    </script>
+}

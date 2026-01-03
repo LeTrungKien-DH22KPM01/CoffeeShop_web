@@ -1,42 +1,208 @@
-﻿<div class="staff-page">
-    <div class="staff-card">
+﻿@{
+    ViewBag.Title = "Thêm nhân viên";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 
-        <h2>➕ Thêm nhân viên</h2>
-        <p class="staff-desc">Tạo tài khoản cho nhân viên mới</p>
+<style>
+    .nv-container {
+        max-width: 720px;
+        margin: 24px 0;
+    }
 
-        @if (ViewBag.Error != null)
-        {
-            <div class="error-box">@ViewBag.Error</div>
+    .nv-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.08);
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,.06);
+    }
+
+    .nv-card-header {
+        padding: 18px 22px;
+        background: linear-gradient(135deg, rgba(111,66,193,.10), rgba(255,165,0,.10));
+        border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+
+    .nv-title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .nv-subtitle {
+        margin: 6px 0 0 0;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    .nv-card-body {
+        padding: 22px;
+    }
+
+    .nv-alert {
+        padding: 12px 14px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+        font-size: 14px;
+        line-height: 1.4;
+        border: 1px solid transparent;
+    }
+
+    .nv-alert-error {
+        background: rgba(220, 38, 38, .08);
+        border-color: rgba(220, 38, 38, .25);
+        color: #b91c1c;
+    }
+
+    .nv-alert-success {
+        background: rgba(16, 185, 129, .10);
+        border-color: rgba(16, 185, 129, .28);
+        color: #047857;
+    }
+
+    .nv-row {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .nv-col {
+        flex: 1;
+    }
+
+    .nv-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .nv-label {
+        font-weight: 600;
+        font-size: 13px;
+        color: #374151;
+    }
+
+    .nv-input, .nv-select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        outline: none;
+        transition: .15s;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+        .nv-input:focus, .nv-select:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 4px rgba(167, 139, 250, .20);
         }
 
-        @using (Html.BeginForm("ThemNhanVien", "Admin", FormMethod.Post))
-        {
-            <div class="staff-form-group">
-                <label>Tên đăng nhập</label>
-                <input type="text"
-                       name="tenDangNhap"
-                       placeholder="Nhập tên đăng nhập"
-                       required />
-            </div>
+    .nv-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        align-items: center;
+    }
 
-            <div class="staff-form-group">
-                <label>Mật khẩu</label>
-                <input type="password"
-                       name="matKhau"
-                       placeholder="Nhập mật khẩu"
-                       required />
-            </div>
+    .nv-btn {
+        border: 0;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
 
-            <div class="staff-actions">
-                <button type="submit" class="staff-submit">
-                    Tạo tài khoản
-                </button>
+    .nv-btn-primary {
+        background: #f59e0b;
+        color: #111827;
+    }
 
-                <a href="@Url.Action("NhanVien","Admin")"
-                   class="staff-cancel">
-                    Quay lại
-                </a>
-            </div>
+        .nv-btn-primary:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
         }
+
+    .nv-btn-secondary {
+        background: #eef2ff;
+        color: #3730a3;
+    }
+
+        .nv-btn-secondary:hover {
+            filter: brightness(0.98);
+            transform: translateY(-1px);
+        }
+
+    .nv-note {
+        margin-top: 10px;
+        color: #6b7280;
+        font-size: 12px;
+    }
+</style>
+
+<div class="nv-container">
+    <div class="nv-card">
+        <div class="nv-card-header">
+            <h2 class="nv-title">Thêm nhân viên</h2>
+            <p class="nv-subtitle">Tạo tài khoản nhân viên và duyệt ngay để có thể đăng nhập.</p>
+        </div>
+
+        <div class="nv-card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="nv-alert nv-alert-success">✅ @TempData["Success"]</div>
+            }
+            @if (ViewBag.Error != null)
+            {
+                <div class="nv-alert nv-alert-error">⚠️ @ViewBag.Error</div>
+            }
+
+            @using (Html.BeginForm("ThemNhanVien", "Admin", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="nv-row">
+                    <div class="nv-col nv-field">
+                        <label class="nv-label">Tên đăng nhập</label>
+                        <input name="tenDangNhap" class="nv-input" placeholder="vd: nhanvien01" autocomplete="off" />
+                    </div>
+
+                    <div class="nv-col nv-field">
+                        <label class="nv-label">Chức vụ</label>
+                        <select name="chucVu" class="nv-select">
+                            <option value="">-- Chọn chức vụ --</option>
+                            <option value="NhanVien">Nhân viên</option>
+                            <option value="TruongCa">Trưởng ca</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="nv-row">
+                    <div class="nv-col nv-field">
+                        <label class="nv-label">Mật khẩu</label>
+                        <input type="password" name="matKhau" class="nv-input" placeholder="Nhập mật khẩu" />
+                    </div>
+
+                    <div class="nv-col nv-field">
+                        <label class="nv-label">Xác nhận mật khẩu</label>
+                        <input type="password" name="xacNhanMatKhau" class="nv-input" placeholder="Nhập lại mật khẩu" />
+                    </div>
+                </div>
+
+                <div class="nv-actions">
+                    <button type="submit" class="nv-btn nv-btn-primary">➕ Thêm nhân viên</button>
+                    <a class="nv-btn nv-btn-secondary" href="@Url.Action("NhanVien","Admin")">← Quay lại</a>
+                </div>
+
+                <div class="nv-note">
+                    * Tài khoản do Admin tạo sẽ được duyệt ngay (TrangThai = 1). Quyền mặc định: <b>NhanVien</b>.
+                </div>
+            }
+        </div>
     </div>
 </div>

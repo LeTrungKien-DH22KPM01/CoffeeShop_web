@@ -1,0 +1,71 @@
+﻿@inherits System.Web.Mvc.WebViewPage
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>CoffeeShop POS</title>
+  
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/Content/bootstrap.min.css" />
+    <link rel="stylesheet" href="/Content/Pos.css" />
+    <link rel="stylesheet" href="/Content/Admin.css" />
+</head>
+
+<body>
+
+    @if (Session["Username"] != null)
+    {
+        <div class="app-layout">
+
+            <!-- ===== SIDEBAR ===== -->
+            <div class="sidebar-pos">
+                <div class="sidebar-logo">
+                    <img src="/Content/Image/logo2.jpg" />
+                </div>
+
+                <a class="sidebar-btn active" href="/SanPham/Index">
+                    🍹 Món
+                </a>
+
+                @if (Session["Quyen"]?.ToString() == "Admin")
+                {
+                    <a class="sidebar-btn" href="@Url.Action("Index","Admin")">⚙️ Quản trị</a>
+    
+
+
+                    <a class="sidebar-btn" href="/Admin/NhanVien">
+                        👤 Nhân viên
+                    </a>
+                }
+            </div>
+
+            <!-- ===== MAIN ===== -->
+            <div class="main-area">
+
+                <!-- HEADER -->
+                <div class="pos-header">
+                    <img src="/Content/Image/logo2.jpg" class="logo-img" />
+
+                    <div class="top-right">
+                        <span class="username">@Session["Username"]</span>
+                        <a href="/Auth/Logout" class="logout-btn">Đăng xuất</a>
+                    </div>
+                </div>
+                
+                <!-- CONTENT -->
+                <div class="pos-content">
+                    @RenderBody()
+                </div>
+
+            </div>
+        </div>
+
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+</body>
+</html>

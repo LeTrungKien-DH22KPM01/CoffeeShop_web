@@ -1,0 +1,47 @@
+﻿
+@{
+    ViewBag.Title = "Cấu hình thanh toán";
+}
+@model CoffeeShop_web.Models.PaymentConfigVM
+
+<div style="max-width:720px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)">
+    <h2 style="margin:0 0 12px">Cấu hình thanh toán (QR)</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:#e7f8ee;border:1px solid #b8f0cc;padding:10px;border-radius:10px;margin:10px 0">
+            @TempData["Success"]
+        </div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div style="background:#ffecec;border:1px solid #ffc1c1;padding:10px;border-radius:10px;margin:10px 0">
+            @ViewBag.Error
+        </div>
+    }
+
+    @using (Html.BeginForm())
+    {
+        @Html.HiddenFor(x => x.Id)
+
+        <div style="margin:10px 0">
+            <label><b>BankCode</b> (VD: VCB, ACB, TCB, MB...)</label>
+            @Html.TextBoxFor(x => x.BankCode, new { @class = "form-control", style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+        </div>
+
+        <div style="margin:10px 0">
+            <label><b>Số tài khoản</b></label>
+            @Html.TextBoxFor(x => x.AccountNo, new { @class = "form-control", style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+        </div>
+
+        <div style="margin:10px 0">
+            <label><b>Chủ tài khoản</b></label>
+            @Html.TextBoxFor(x => x.AccountName, new { @class = "form-control", style = "width:100%;padding:10px;border-radius:10px;border:1px solid #ddd" })
+        </div>
+
+        <button type="submit" style="padding:10px 14px;border:0;border-radius:12px;background:#f59e0b;font-weight:800;cursor:pointer">
+            Lưu cấu hình
+        </button>
+        <a href="javascript:history.back()" style="margin-left:10px">Quay lại</a>
+    }
+</div>

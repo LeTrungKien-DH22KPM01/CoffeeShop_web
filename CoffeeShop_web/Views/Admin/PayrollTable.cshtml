@@ -1,0 +1,38 @@
+﻿@model System.Collections.Generic.List<CoffeeShop_web.Models.PayrollRow>
+
+@if (Model == null || Model.Count == 0)
+{
+    <div class="alert alert-info">Không có dữ liệu lương.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Nhân viên</th>
+                    <th>Tổng giờ</th>
+                    <th>OT</th>
+                    <th>Đơn giá/giờ</th>
+                    <th>Phụ cấp</th>
+                    <th>Khấu trừ</th>
+                    <th>Thực lãnh</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.EmployeeName</td>
+                        <td>@r.TotalHours</td>
+                        <td>@r.OtHours</td>
+                        <td>@r.HourlyRate.ToString("N0")</td>
+                        <td>@r.Allowance.ToString("N0")</td>
+                        <td>@r.Deduction.ToString("N0")</td>
+                        <td style="font-weight:900">@r.NetPay.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

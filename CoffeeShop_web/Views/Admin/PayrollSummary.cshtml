@@ -1,0 +1,21 @@
+﻿@model List<CoffeeShop_web.Models.PayrollSummaryRow>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Nhân viên</th>
+            <th>Tổng ca</th>
+            <th>Tổng giờ</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr style="cursor:pointer" onclick="loadDetail(@r.EmployeeId)">
+                <td>@r.Username</td>
+                <td>@r.Shifts</td>
+                <td>@r.Hours</td>
+            </tr>
+        }
+    </tbody>
+</table>
